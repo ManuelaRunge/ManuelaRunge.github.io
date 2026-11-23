@@ -21,7 +21,7 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
       <p class="radar-note">
         {notice}
       </p>
-      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Check the release archive for updates.</a></p>}
+      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Check for newer editions on GitHub.</a></p>}
 
       {sections.map((section) => (
           <section class="radar-section" aria-label={section.heading}>
@@ -43,8 +43,10 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
           </section>
         ))}
       <div class="radar-footer">
-        <a href="/weekly-radar/archive/2026-10-24/">24 October 2026 edition</a>
-        <a href={archiveUrl}>Browse weekly Radar releases</a>
+        <div>
+          <a href={archiveUrl}>Previous editions (on GitHub)</a>
+          <p class="radar-archive-note">Earlier weekly briefings are saved on GitHub, with the newest first.</p>
+        </div>
         <a href={sourceRepo}>Source repository and methods</a>
       </div>
     </div>
@@ -65,5 +67,6 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
   .radar-list a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
   .radar-source { margin: .25rem 0 0; }
   .radar-footer { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: .9rem; }
+  .radar-archive-note { margin: .4rem 0 0; color: var(--text-muted); max-width: 42ch; }
   @media (max-width: 650px) { .radar-list li { grid-template-columns: 1fr; gap: .25rem; } }
 </style>
