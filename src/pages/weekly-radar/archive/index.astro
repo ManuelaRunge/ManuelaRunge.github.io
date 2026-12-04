@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import editions from '@/data/radar-archive.json';
+import { dateLabel } from '@/lib/radar-archive.mjs';
+---
+<BaseLayout title="Weekly Radar archive" description="Past editions of Weekly Radar: infectious disease research, reports, methods and events.">
+  <div class="page-header"><div class="container">
+    <p><a href="/weekly-radar/">← Latest Radar</a></p>
+    <h1>Weekly Radar archive</h1>
+    <p>Research, reports, tools and events worth a closer look. Browse earlier editions, newest first.</p>
+  </div></div>
+  <section class="section"><div class="container archive">
+    <p class="note">Each edition preserves the sources and event dates available when it was published. Some weeks include an additional update.</p>
+    <ol>
+      {editions.map(edition => <li>
+        <div><h2><a href={`/weekly-radar/archive/${edition.date}/`}>RIDA Radar – {dateLabel(edition.date)}</a></h2>
+        <time datetime={edition.date}>{dateLabel(edition.date)}</time></div>
+        <a class="download" href={`/weekly-radar/downloads/${edition.date}.md`} download>Download Markdown</a>
+      </li>)}
+    </ol>
+  </div></section>
+</BaseLayout>
+<style>
+  .archive { max-width: 920px; }
+  .note, time { color: var(--text-muted); }
+  ol { list-style: none; padding: 0; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
+  h2 { font-size: clamp(1.1rem, 3vw, 1.5rem); margin: 0 0 .3rem; }
+  a { text-underline-offset: 3px; }
+  .download { font-size: .9rem; white-space: nowrap; text-decoration: underline; }
+  @media(max-width: 650px) { li { align-items: flex-start; flex-direction: column; } }
+</style>

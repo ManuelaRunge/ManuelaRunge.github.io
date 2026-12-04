@@ -19,3 +19,9 @@ Run `node --test tests/radar.test.mjs` for contract, freshness, link and failure
 ## GitHub Pages publishing
 
 In repository Settings > Pages, keep Build and deployment > Source set to **GitHub Actions**. The workflow publishes the generated `dist/` directory. Publishing directly from the `master` branch serves source files instead and breaks Astro page routes. Production deployments are queued rather than cancelled while publishing.
+
+## Weekly Radar archive
+
+`/weekly-radar/archive/` lists dated editions imported from the public weekly-radar releases. Each edition has a reading page and a Markdown download, without release diagnostics or technical assets. The original curated 24 October website edition is preserved at `/weekly-radar/archive/2026-10-24-curated/`.
+
+`npm run build` first runs `scripts/sync-radar-archive.mjs`: it paginates all published releases, extracts the briefing, and refreshes the checked-in JSON snapshot and Markdown downloads. Drafts and prereleases are excluded. Same-day reruns use the most recently published edition for that date. Fetch or format errors stop deployment, preserving the live site. `GITHUB_TOKEN` is optional locally and supplied in Actions for API rate limits. New editions appear on the next scheduled, manual or push-triggered website build.

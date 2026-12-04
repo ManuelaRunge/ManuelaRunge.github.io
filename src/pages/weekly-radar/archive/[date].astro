@@ -1,0 +1,38 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import editions from '@/data/radar-archive.json';
+import { dateLabel, renderEdition } from '@/lib/radar-archive.mjs';
+export function getStaticPaths() {
+  return editions.map((edition, i) => ({ params: { date: edition.date }, props: { edition, newer: editions[i - 1], older: editions[i + 1] } }));
+}
+const { edition, newer, older } = Astro.props;
+const html = await renderEdition(edition.markdown);
+---
+<BaseLayout title={`RIDA Radar – ${dateLabel(edition.date)}`} description={`Weekly infectious disease research, reports and events from ${dateLabel(edition.date)}.`}>
+  <div class="page-header"><div class="container">
+    <p><a href="/weekly-radar/archive/">← All editions</a></p>
+    <h1>RIDA Radar</h1>
+    <p><time datetime={edition.date}>{dateLabel(edition.date)}</time></p>
+  </div></div>
+  <section class="section"><div class="container edition">
+    <div class="edition-note">
+      <p>Archived edition. Sources and event dates reflect this publication date.</p>
+      <a href={`/weekly-radar/downloads/${edition.date}.md`} download>Download this edition as Markdown</a>
+    </div>
+    <article class="prose" set:html={html} />
+    {edition.date === '2026-10-24' && <p><a href="/weekly-radar/archive/2026-10-24-curated/">Read the original curated website edition</a></p>}
+    <nav aria-label="Radar editions" class="edition-nav">
+      {older && <a href={`/weekly-radar/archive/${older.date}/`}>← {dateLabel(older.date)}</a>}
+      <a href="/weekly-radar/archive/">All editions</a>
+      {newer && <a href={`/weekly-radar/archive/${newer.date}/`}>{dateLabel(newer.date)} →</a>}
+    </nav>
+  </div></section>
+</BaseLayout>
+<style>
+  .edition { max-width: 920px; }
+  .edition-note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 1rem 1.25rem; margin-bottom: 2rem; }
+  .edition-note p { margin-top: 0; }
+  .edition :global(li) { margin-bottom: .8rem; }
+  .edition :global(a) { overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+  .edition-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; border-top: 1px solid var(--border); margin-top: 3rem; padding-top: 1.5rem; }
+</style>

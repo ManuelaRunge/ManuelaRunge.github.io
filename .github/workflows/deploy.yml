@@ -35,13 +35,15 @@ jobs:
 
       - name: Build site
         run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Test Radar selection and failure handling
-        run: node --test tests/radar.test.mjs
+        run: node --test tests/radar.test.mjs tests/radar-archive.test.mjs
 
       - name: Verify required page output
         run: |
-          for page in index.html about/index.html blog/index.html weekly-radar/index.html gmbh/index.html; do
+          for page in index.html about/index.html blog/index.html weekly-radar/index.html weekly-radar/archive/index.html gmbh/index.html; do
             test -s "dist/$page" || exit 1
           done
 

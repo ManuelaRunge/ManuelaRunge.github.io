@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { loadRadar } from "@/lib/radar.mjs";
 
-const archiveUrl = "https://github.com/ManuelaRunge/weekly-radar/releases";
+const archiveUrl = "/weekly-radar/archive/";
 const sourceRepo = "https://github.com/ManuelaRunge/weekly-radar";
 const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
 ---
@@ -21,7 +21,7 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
       <p class="radar-note">
         {notice}
       </p>
-      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Check for newer editions on GitHub.</a></p>}
+      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Browse all editions.</a></p>}
 
       {sections.map((section) => (
           <section class="radar-section" aria-label={section.heading}>
@@ -44,8 +44,8 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
         ))}
       <div class="radar-footer">
         <div>
-          <a href={archiveUrl}>Previous editions (on GitHub)</a>
-          <p class="radar-archive-note">Earlier weekly briefings are saved on GitHub, with the newest first.</p>
+          <a href={archiveUrl}>Browse the Weekly Radar archive</a>
+          <p class="radar-archive-note">Read earlier editions by date or download a Markdown copy.</p>
         </div>
         <a href={sourceRepo}>Source repository and methods</a>
       </div>
