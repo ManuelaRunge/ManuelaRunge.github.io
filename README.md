@@ -7,7 +7,7 @@ AI was used to help draft, restructure, edit, and implement parts of the site's 
 
 ## Weekly Radar
 
-`/weekly-radar/` reads the versioned [`output/public.json` feed](https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/main/output/public.json) from [weekly-radar](https://github.com/ManuelaRunge/weekly-radar). The Radar repository selects and orders its links; the website preserves those selections rather than filtering the full archive again. It displays titles, source dates, publishers in parentheses, topics and the source-discovery notice. These are discovery leads, not independently verified recommendations. The 24 October 2026 edition remains at `/weekly-radar/archive/2026-10-24/`.
+`/weekly-radar/` reads the versioned [`output/public.json` feed](https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/main/output/public.json) from [weekly-radar](https://github.com/ManuelaRunge/weekly-radar). The website keeps all selected links, showing news newest first within each section and upcoming events soonest first. Items with the same date retain their feed order. The page displays titles, source dates, publishers in parentheses, topics and the source-discovery notice. These are discovery leads, not independently verified recommendations. The 24 October 2026 edition remains at `/weekly-radar/archive/2026-10-24/`.
 
 The site rebuilds Mondays at 08:15 UTC and on pushes to master/main. Pull requests build and run the Radar tests without deploying. This is a build-time snapshot: the page shows the feed's `generated_date`, never the site-build date, and flags feeds more than seven days old. The Radar and website schedules are independent, so check the displayed source date to assess freshness.
 

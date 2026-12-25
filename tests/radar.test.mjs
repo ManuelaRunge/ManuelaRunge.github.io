@@ -29,15 +29,18 @@ test('uses the public feed and displays its generation date, publisher and topic
   assert.equal(result.notice, feed().notice);
 });
 
-test('preserves upstream selections and order instead of applying local relevance filters', () => {
+test('shows both news sections newest first and upcoming events soonest first', () => {
   const data = feed();
   data.sections[0].items = [item({ title: 'Country budget allocation approved', url: 'https://example.org/funding', publisher: 'Funder', topic: 'Policy & implementation', date: '2026-11-01' }), item()];
-  data.sections[1].items = [item({ title: 'Earlier guidance', date: '2026-10-10' })];
+  data.sections[1].items = [item({ date: '2026-10-10' }), item({ date: '2026-10-29' })];
+  data.sections[2].items = [item({ date: '2027-01-15' }), item({ date: '2026-12-20' })];
   const result = buildRadar(data, now);
-  assert.deepEqual(result.sections[0].items.map((entry) => entry.title), ['Country budget allocation approved', 'Malaria surveillance study']);
+  assert.deepEqual(result.sections[0].items.map((entry) => entry.title), ['Malaria surveillance study', 'Country budget allocation approved']);
   assert.equal(result.sections[1].description, '8–30 days ago.');
-  assert.equal(result.sections[1].items[0].date, '2026-10-10');
+  assert.deepEqual(result.sections[1].items.map(entry => entry.date), ['2026-10-29', '2026-10-10']);
   assert.equal(result.sections[2].description, 'Next 180 days.');
+  assert.deepEqual(result.sections[2].items.map(entry => entry.date), ['2026-12-20', '2027-01-15']);
+  assert.equal(data.sections[0].items[0].date, '2026-11-01');
 });
 
 test('preserves distinct WHO article anchors and valid parenthesized event URLs', () => {
@@ -45,7 +48,8 @@ test('preserves distinct WHO article anchors and valid parenthesized event URLs'
   data.sections[0].items = [item({ url: 'https://www.who.int/issue#malaria' }), item({ title: 'Cholera report', url: 'https://www.who.int/issue#cholera' })];
   data.sections[2].items = [item({ title: 'Malaria meeting', url: 'https://www.who.int/event-(mpag)', date: '2027-01-31' })];
   const result = buildRadar(data, now);
-  assert.equal(result.sections[0].items.length, 2);
+  assert.deepEqual(result.sections[0].items.map(entry => entry.url),
+    ['https://www.who.int/issue#malaria', 'https://www.who.int/issue#cholera']);
   assert.equal(result.sections[2].items[0].url, 'https://www.who.int/event-(mpag)');
 });
 

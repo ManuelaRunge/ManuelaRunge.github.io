@@ -54,7 +54,10 @@ export function buildRadar(feed, now = new Date()) {
         topic: text(item.topic).replaceAll('\u2014', '\u2013'),
       };
     });
-    // Selection, limits and order belong to the published source feed.
+    // Keep the feed's ranking for items on the same date.
+    items.sort(section.id === 'upcoming'
+      ? (a, b) => a.date.localeCompare(b.date)
+      : (a, b) => b.date.localeCompare(a.date));
     return { id: section.id, heading: text(section.title), description: text(section.description), items };
   });
   if (seenSections.size !== expectedSections.size) throw new Error('Incomplete public Radar sections');
