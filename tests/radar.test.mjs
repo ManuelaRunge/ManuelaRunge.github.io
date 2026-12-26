@@ -91,6 +91,18 @@ test('rejects unsafe URLs and invalid dates while projecting only public item fi
   assert.throws(() => buildRadar(data, now), /item/);
 });
 
+test('a transient server error recovers and the current page excludes Swiss TPH and teaching entries', async () => {
+  const data = feed();
+  data.sections[0].items.push(item({ publisher: 'Swiss TPH' }), item({ url: 'https://jobs.swisstph.ch/apply' }),
+    item({ title: 'Training for investigators' }), item({ title: 'Summer school in epidemiology' }),
+    item({ title: 'Malaria short course' }), item({ title: 'Webinar on surveillance' }));
+  let attempts = 0;
+  const result = await loadRadar(async () => ++attempts === 1
+    ? { ok: false, status: 503 } : { ok: true, json: async () => data }, now);
+  assert.equal(attempts, 2);
+  assert.deepEqual(result.sections[0].items.map(i => i.title), [item().title, 'Webinar on surveillance']);
+});
+
 test('upstream failures fail the build and the successful request targets the public feed', async () => {
   await assert.rejects(loadRadar(async () => ({ ok: false, status: 503 }), now), /503/);
   await assert.rejects(loadRadar(async () => { throw new Error('timeout'); }, now), /timeout/);

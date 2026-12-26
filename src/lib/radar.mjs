@@ -1,3 +1,5 @@
+import { inScope, requestRadar } from './radar-source.mjs';
+
 export const sourceUrl = 'https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/main/output/public.json';
 const text = (value) => typeof value === 'string' ? value.trim() : '';
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -53,7 +55,7 @@ export function buildRadar(feed, now = new Date()) {
         publisher: text(item.publisher).replaceAll('\u2014', '\u2013'),
         topic: text(item.topic).replaceAll('\u2014', '\u2013'),
       };
-    });
+    }).filter(inScope);
     // Keep the feed's ranking for items on the same date.
     items.sort(section.id === 'upcoming'
       ? (a, b) => a.date.localeCompare(b.date)
@@ -73,7 +75,7 @@ export function buildRadar(feed, now = new Date()) {
 
 export async function loadRadar(fetcher = fetch, now = new Date()) {
   // Retain the last deployed site if fetching or validating the feed fails.
-  const response = await fetcher(sourceUrl, { signal: AbortSignal.timeout(15000) });
+  const response = await requestRadar(fetcher, sourceUrl, 15000);
   if (!response.ok) throw new Error(`Weekly Radar source unavailable (HTTP ${response.status})`);
   return buildRadar(await response.json(), now);
 }

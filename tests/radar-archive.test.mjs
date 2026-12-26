@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { archiveFromReleases, editionFromRelease, fetchArchive, renderEdition } from '../src/lib/radar-archive.mjs';
+import { archiveEntries, toCsv, archiveFromReleases, editionFromRelease, fetchArchive, renderEdition, supplementArchive } from '../src/lib/radar-archive.mjs';
 
 const release = (date = '2026-12-04', extra = {}) => ({
   tag_name: `radar-${date.replaceAll('-', '')}T182507Z-123-1`, published_at: `${date}T18:25:10Z`,
@@ -43,4 +43,77 @@ test('renders links and emphasis but neutralizes HTML and unsafe URLs', async ()
   assert.ok(!html.includes('<script>'));
   assert.ok(!html.includes('href="javascript:'));
   assert.ok(!html.includes('<h1'));
+});
+
+test('merges editions into one deduplicated, topic-tagged list and safe CSV', () => {
+  const older = { date: '2026-10-24', markdown: '- **2026-10-23 · WHO:** [Global dengue guidance](https://example.org/a) – note.\n' };
+  const newer = { date: '2026-12-04', markdown: '## Priority updates\n- **2026-12-01** [=Malaria report](https://example.org/b) (WHO)\n## Upcoming events\n- **2027-01-05** [Vaccine meeting (online)](https://example.org/c) (AMMnet)\n- **2026-10-23** [Global dengue guidance](https://example.org/a) (WHO)\n' };
+  const rows = archiveEntries([older, newer]);
+  assert.deepEqual(rows.map(r => [r.url.slice(-1), r.type]), [['c', 'Event'], ['b', 'News'], ['a', 'Event']]);
+  assert.equal(rows[1].topic, 'Malaria & subnational planning');
+  assert.equal(archiveEntries([older])[0].publisher, 'WHO');
+  assert.ok(toCsv(rows).includes(`"'=Malaria report"`));
+});
+
+test('recovers historic publishers, preserves distinct fragments and rejects unsafe entries', () => {
+  const markdown = [
+    '## Webinars & online seminars',
+    '- **2026-11-01** [Panel](https://example.org/(abc)?utm_source=x) – Network',
+    '## News',
+    '- **2026-10-29** [Report](https://example.org/issue#a) (WHO)',
+    '- **2026-10-29** [Guidance](https://example.org/issue#b) (WHO)',
+    '- **2026-10-29** [Secret](https://user:password@example.org/) (News)',
+    '- **2026-02-30** [Invalid date](https://example.org/bad) (News)',
+  ].join('\n');
+  const rows = archiveEntries([{ date: '2026-10-30', markdown }]);
+  assert.equal(rows.length, 3);
+  assert.equal(rows[0].url, 'https://example.org/(abc)');
+  assert.equal(rows[0].type, 'Event');
+  assert.equal(rows[0].publisher, 'Network');
+  assert.equal(rows[1].type, 'News');
+  const csv = toCsv([{ ...rows[0], title: '  =test,"quoted"' }]);
+  assert.ok(csv.includes(`"'  =test,""quoted"""`));
+});
+
+test('weekly imports filter historical briefings and fresh and cached public links', async () => {
+  const raw = release();
+  raw.body += [
+    '## Upcoming events',
+    '- **2027-01-21** [Professional Development Learning Series](https://example.org/series) (ASTMH Events)',
+    '- **2027-01-22** [Leadership](https://www.swisstph.ch/en/postgraduate) (Partner)',
+    '- **2027-01-23** [Last day to claim CME credit](https://example.org/cme) (ASTMH Events)',
+    '- **2027-01-24** [Annual meeting](https://example.org/meeting) (AMMnet)',
+  ].join('\n');
+  const [edition] = archiveFromReleases([raw]);
+  assert.doesNotMatch(edition.markdown, /Learning Series|Leadership|CME/);
+  assert.match(edition.markdown, /Annual meeting/);
+  const event = { date: '2027-01-24', publisher: 'Partner', title: 'Panel', url: 'https://example.org/panel' };
+  const hidden = { ...event, title: 'Malaria short course', url: 'https://example.org/class' };
+  const index = { schema_version: 1, generated_date: edition.date,
+    sections: [{ id: 'upcoming', items: [hidden, event, { ...event, publisher: 'Swiss TPH Events' }] }] };
+  await supplementArchive([edition], [], async () => ({ ok: true, json: async () => index }));
+  assert.deepEqual(edition.extraEntries, [{ ...event, type: 'Event' }]);
+  const cached = { ...edition, extraEntries: [...edition.extraEntries, hidden] };
+  await supplementArchive([edition], [cached], async () => assert.fail('unexpected download'));
+  assert.equal(edition.extraEntries.length, 1);
+  const csv = toCsv(archiveEntries([edition]));
+  assert.match(csv, /Annual meeting/);
+  assert.match(csv, /Panel/);
+  assert.doesNotMatch(csv, /Swiss TPH|course|Learning Series|Leadership|CME/);
+});
+
+test('includes links omitted from briefings, caching only matching releases', async () => {
+  const edition = { date: '2026-12-26', tag: 'radar-20261226-one', markdown: '' };
+  const index = { schema_version: 1, generated_date: edition.date, sections: [
+    { id: 'previous_week', items: [{ date: '2026-12-03', title: 'Surveillance', publisher: 'Bluesquare', url: 'https://example.org/report' }] },
+  ] };
+  await supplementArchive([edition], [], async url => {
+    assert.ok(url.endsWith('/radar-20261226-one/output/public.json'));
+    return { ok: true, json: async () => index };
+  });
+  const copy = { ...edition, extraEntries: undefined };
+  await supplementArchive([copy], [edition], async () => assert.fail('unexpected download'));
+  assert.equal(archiveEntries([copy])[0].publisher, 'Bluesquare');
+  await assert.rejects(supplementArchive([{ ...copy, tag: 'rerun' }], [edition],
+    async () => ({ ok: false, status: 503 })), /503/);
 });

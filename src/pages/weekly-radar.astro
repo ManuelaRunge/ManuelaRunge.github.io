@@ -6,13 +6,14 @@ const archiveUrl = "/weekly-radar/archive/";
 const sourceRepo = "https://github.com/ManuelaRunge/weekly-radar";
 const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
 ---
-<BaseLayout title="Weekly Radar" description="Weekly source links in infectious disease epidemiology, malaria, neglected tropical diseases, vaccines and research methods.">
+<BaseLayout title="Weekly Radar" description="Weekly public health news, guidance, tools and events covering malaria, neglected tropical diseases, vaccines and other infectious disease topics.">
   <div class="page-header">
     <div class="container">
-      <p class="radar-kicker">Infectious disease research &amp; methods</p>
+      <p class="radar-kicker">Infectious disease news &amp; policy</p>
       <h1>Weekly Radar</h1>
-      <p>A weekly selection of research, reports, tools and developments worth exploring.</p>
+      <p>Public health news, surveillance reports, guidance, tools and upcoming events.</p>
       <p class="radar-date">Source feed updated <time datetime={isoDate}>{isoDate}</time></p>
+      <a class="radar-search" href={archiveUrl}>Search the Weekly Radar archive →</a>
     </div>
   </div>
 
@@ -21,7 +22,7 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
       <p class="radar-note">
         {notice}
       </p>
-      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Browse all editions.</a></p>}
+      {isStale && <p class="radar-stale" role="status">The source feed is {feedAgeDays} days old. These sections reflect the {isoDate} snapshot. <a href={archiveUrl}>Search the archive.</a></p>}
 
       {sections.map((section) => (
           <section class="radar-section" aria-label={section.heading}>
@@ -44,8 +45,8 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
         ))}
       <div class="radar-footer">
         <div>
-          <a href={archiveUrl}>Browse the Weekly Radar archive</a>
-          <p class="radar-archive-note">Read earlier editions by date or download a Markdown copy.</p>
+          <a href={archiveUrl}>Search the archive by topic and date</a>
+          <p class="radar-archive-note">Browse past editions or download the full list as a CSV.</p>
         </div>
         <a href={sourceRepo}>Source repository and methods</a>
       </div>
@@ -55,6 +56,7 @@ const { sections, isoDate, notice, isStale, feedAgeDays } = await loadRadar();
 
 <style>
   .radar-main { max-width: 920px; }
+  .radar-search { display: inline-block; margin-top: 1rem; color: var(--accent-hover); font-weight: 600; }
   .radar-kicker { color: var(--accent); font-size: .82rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .radar-date, .radar-section-description, .radar-source { color: var(--text-muted); font-size: .9rem; }
   .radar-note { margin-bottom: 2.8rem; padding: 1rem 1.2rem; border-left: 3px solid var(--accent); background: var(--accent-soft); max-width: 75ch; }

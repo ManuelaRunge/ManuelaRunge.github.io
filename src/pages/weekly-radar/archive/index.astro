@@ -1,32 +1,125 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import editions from '@/data/radar-archive.json';
-import { dateLabel } from '@/lib/radar-archive.mjs';
+import { archiveEntries, dateLabel } from '@/lib/radar-archive.mjs';
+const entries = archiveEntries(editions);
+const topics = [...new Set(entries.map(e => e.topic))].sort();
 ---
-<BaseLayout title="Weekly Radar archive" description="Past editions of Weekly Radar: infectious disease research, reports, methods and events.">
-  <div class="page-header"><div class="container">
-    <p><a href="/weekly-radar/">← Latest Radar</a></p>
+<BaseLayout title="Weekly Radar archive" description="Search Weekly Radar news and events by keyword, publisher, topic and date.">
+  <div class="page-header"><div class="container archive">
+    <a class="back" href="/weekly-radar/">← Latest Radar</a>
     <h1>Weekly Radar archive</h1>
-    <p>Research, reports, tools and events worth a closer look. Browse earlier editions, newest first.</p>
+    <p>Search news and events across {editions.length} editions. Dates refer to publication or the start of an event.</p>
+    <details id="editions">
+      <summary>Browse editions by date</summary>
+      <nav aria-label="Weekly Radar editions">
+        {editions.map(e => <a href={`/weekly-radar/archive/${e.date}/`}>{dateLabel(e.date)}</a>)}
+      </nav>
+    </details>
   </div></div>
-  <section class="section"><div class="container archive">
-    <p class="note">Each edition preserves the sources and event dates available when it was published. Some weeks include an additional update.</p>
-    <ol>
-      {editions.map(edition => <li>
-        <div><h2><a href={`/weekly-radar/archive/${edition.date}/`}>RIDA Radar – {dateLabel(edition.date)}</a></h2>
-        <time datetime={edition.date}>{dateLabel(edition.date)}</time></div>
-        <a class="download" href={`/weekly-radar/downloads/${edition.date}.md`} download>Download Markdown</a>
+  <section class="section archive-body" aria-label="Archive search"><div class="container archive">
+    <form role="search" class="filters" id="archive-search">
+      <label class="query">Keyword or publisher
+        <input name="q" type="search" placeholder="Search titles and publishers" />
+      </label>
+      <label class="topic">Topic
+        <select name="topic"><option value="">All topics</option>{topics.map(t => <option>{t}</option>)}</select>
+      </label>
+      <label>Type
+        <select name="type"><option value="">News and events</option><option>News</option><option>Event</option></select>
+      </label>
+      <label>From <input name="from" type="date" /></label>
+      <label>To <input name="to" type="date" /></label>
+      <button type="reset">Clear filters</button>
+    </form>
+    <div class="results">
+      <span id="count" role="status" aria-live="polite">{entries.length} entries</span>
+      <a href="/weekly-radar/downloads/radar-archive.csv" download>Download all entries (CSV) ↓</a>
+    </div>
+    <p id="empty" hidden>No entries match. Try a different keyword or clear the filters.</p>
+    <ul id="entries">
+      {entries.map(e => <li data-date={e.date} data-topic={e.topic} data-type={e.type}>
+        <time datetime={e.date}>{e.date}</time>
+        <div><a href={e.url} target="_blank" rel="noopener noreferrer">{e.title}</a>
+        <p>{e.publisher && `(${e.publisher}) · `}{e.topic} · {e.type}</p></div>
       </li>)}
-    </ol>
+    </ul>
   </div></section>
 </BaseLayout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#archive-search')!;
+  const rows = Array.from(document.querySelectorAll<HTMLElement>('#entries li'),
+    row => ({ row, text: row.textContent!.toLowerCase() }));
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input,select');
+  const url = new URL(location.href);
+  for (const field of fields) {
+    const value = url.searchParams.get(field.name);
+    if (value && (!(field instanceof HTMLSelectElement) || [...field.options].some(o => o.value === value))) {
+      field.value = value;
+    }
+  }
+  function apply() {
+    const [q, topic, type, from, to] = Array.from(fields, field => field.value.trim());
+    const words = q.toLowerCase().split(/\s+/);
+    let shown = 0;
+    for (const { row, text } of rows) {
+      const d = row.dataset;
+      row.hidden = !(words.every(word => text.includes(word)) && (!topic || d.topic === topic)
+        && (!type || d.type === type) && (!from || d.date! >= from) && (!to || d.date! <= to));
+      if (!row.hidden) shown++;
+    }
+    const invalid = from && to && from > to;
+    count.textContent = invalid ? 'Choose an end date on or after the start date.'
+      : shown === rows.length ? `${shown} entries` : `${shown} of ${rows.length} entries`;
+    empty.hidden = Boolean(shown || invalid);
+    for (const field of fields) {
+      if (field.value.trim()) url.searchParams.set(field.name, field.value.trim());
+      else url.searchParams.delete(field.name);
+    }
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
+  form.addEventListener('input', apply);
+  form.addEventListener('submit', event => { event.preventDefault(); apply(); });
+  form.addEventListener('reset', () => queueMicrotask(apply));
+  apply();
+</script>
 <style>
-  .archive { max-width: 920px; }
-  .note, time { color: var(--text-muted); }
-  ol { list-style: none; padding: 0; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
-  h2 { font-size: clamp(1.1rem, 3vw, 1.5rem); margin: 0 0 .3rem; }
-  a { text-underline-offset: 3px; }
-  .download { font-size: .9rem; white-space: nowrap; text-decoration: underline; }
-  @media(max-width: 650px) { li { align-items: flex-start; flex-direction: column; } }
+  .archive { max-width: 960px; }
+  .page-header { padding-bottom: 2.25rem; }
+  .page-header h1, .page-header p { max-width: none; }
+  .back { display: inline-block; margin-bottom: 1.2rem; }
+  .back, summary, .results a, button { color: var(--accent-hover); font-size: .9rem; font-weight: 600; }
+  details { margin-top: .9rem; }
+  summary { cursor: pointer; width: fit-content; }
+  nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: .5rem; margin-top: 1rem; font-size: .9rem; }
+  .archive-body { padding-top: 2.25rem; }
+  .filters { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: end;
+    gap: .85rem 1rem; padding: 1.25rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; }
+  .query, .topic { grid-column: span 2; }
+  label { display: grid; gap: .3rem; font-size: .85rem; font-weight: 600; }
+  input, select, button { min-width: 0; width: 100%; height: 2.8rem; border: 1px solid var(--border); border-radius: 6px; }
+  input, select { font: 400 .95rem var(--font-body); background: white; color: var(--text); padding: .5rem .65rem; }
+  button { cursor: pointer; font-family: inherit; background: var(--accent-soft); }
+  button:hover { border-color: var(--accent); }
+  .results { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .5rem;
+    margin: 1.7rem 0 .2rem; padding-bottom: .75rem; border-bottom: 1px solid var(--border); }
+  #count { font-weight: 600; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 1.2rem; padding: .95rem 0; border-bottom: 1px solid var(--border); }
+  [hidden] { display: none; }
+  time, li p { color: var(--text-muted); font-size: .86rem; margin: 0; }
+  li p { margin-top: .2rem; }
+  li a, .results a { color: var(--accent-hover); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  @media (max-width: 850px) {
+    .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    input, select { font-size: 1rem; }
+  }
+  @media (max-width: 650px) {
+    li { grid-template-columns: 1fr; gap: .25rem; }
+    .filters { padding: .9rem; }
+    .filters label, button { grid-column: span 2; }
+    .results { flex-direction: column; }
+  }
 </style>

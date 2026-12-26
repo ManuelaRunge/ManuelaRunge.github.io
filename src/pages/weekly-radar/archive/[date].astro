@@ -8,9 +8,9 @@ export function getStaticPaths() {
 const { edition, newer, older } = Astro.props;
 const html = await renderEdition(edition.markdown);
 ---
-<BaseLayout title={`RIDA Radar – ${dateLabel(edition.date)}`} description={`Weekly infectious disease research, reports and events from ${dateLabel(edition.date)}.`}>
+<BaseLayout title={`RIDA Radar – ${dateLabel(edition.date)}`} description={`Infectious disease news, reports and events from ${dateLabel(edition.date)}.`}>
   <div class="page-header"><div class="container">
-    <p><a href="/weekly-radar/archive/">← All editions</a></p>
+    <p><a href="/weekly-radar/archive/">← Search the Weekly Radar archive</a></p>
     <h1>RIDA Radar</h1>
     <p><time datetime={edition.date}>{dateLabel(edition.date)}</time></p>
   </div></div>
@@ -23,7 +23,7 @@ const html = await renderEdition(edition.markdown);
     {edition.date === '2026-10-24' && <p><a href="/weekly-radar/archive/2026-10-24-curated/">Read the original curated website edition</a></p>}
     <nav aria-label="Radar editions" class="edition-nav">
       {older && <a href={`/weekly-radar/archive/${older.date}/`}>← {dateLabel(older.date)}</a>}
-      <a href="/weekly-radar/archive/">All editions</a>
+      <a href="/weekly-radar/archive/">Search all entries</a>
       {newer && <a href={`/weekly-radar/archive/${newer.date}/`}>{dateLabel(newer.date)} →</a>}
     </nav>
   </div></section>
