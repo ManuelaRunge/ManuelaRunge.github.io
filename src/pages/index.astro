@@ -70,9 +70,15 @@ const trajectoryItems = [
       <div class="writing-grid">
         {writing.map((post, index) => (
           <article class="writing-card">
-            <div class="writing-card__top"><span>Event report</span><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></div>
-            <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</time>
-            <h3><a href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+            <div class="writing-card__top"><span>{post.data.externalUrl ? "LinkedIn article" : "Event report"}</span><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></div>
+            <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time>
+            <h3>
+              <a
+                href={post.data.externalUrl ?? `/blog/${post.id}/`}
+                target={post.data.externalUrl ? "_blank" : undefined}
+                rel={post.data.externalUrl ? "noopener noreferrer" : undefined}
+              >{post.data.title}</a>
+            </h3>
             {post.data.excerpt && <p>{post.data.excerpt}</p>}
             <span class="writing-card__arrow" aria-hidden="true">&nearr;</span>
           </article>

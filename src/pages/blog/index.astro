@@ -6,6 +6,7 @@ import { getCollection } from "astro:content";
 const posts = (await getCollection("posts")).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+const publicationDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 const categories = [
   ["all", "All"],
   ["articles", "Articles and Insights"],
@@ -44,9 +45,10 @@ const peerReviewRecordUrl: string | undefined = undefined;
           <div>
           <ContentCard
             title={post.data.title}
-            meta={`${post.data.date.getFullYear()}${post.data.tags ? ` · ${post.data.tags.join(" · ")}` : ""}`}
+            meta={[publicationDate.format(post.data.date), ...(post.data.tags ?? [])].join(" · ")}
             description={post.data.excerpt}
-            href={`/blog/${post.id}/`}
+            href={post.data.externalUrl ?? `/blog/${post.id}/`}
+            external={!!post.data.externalUrl}
           />
           </div>
         ))}
@@ -111,6 +113,7 @@ const peerReviewRecordUrl: string | undefined = undefined;
   .journal-list li { break-inside: avoid; padding-bottom: 0.3rem; }
   .writing-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
   .writing-grid :global(.card) { height: 100%; }
+  .writing-grid :global(.card-meta) { font-size: 0.8rem; margin-bottom: 0.6rem; }
   @media (max-width: 600px) {
     .journal-list { columns: 1; }
     .writing-filters { gap: 0.5rem; }

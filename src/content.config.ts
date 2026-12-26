@@ -45,6 +45,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),
+    externalUrl: z.string().url().optional(),
     tags: z.array(z.string()).optional(),
     excerpt: z.string().optional(),
   }),
