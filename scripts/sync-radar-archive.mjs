@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { archiveEntries, fetchArchive, supplementArchive, toCsv } from '../src/lib/radar-archive.mjs';
 
-const editions = await fetchArchive(fetch, process.env.GITHUB_TOKEN);
+const editions = await fetchArchive(fetch, process.env.GITHUB_TOKEN, process.env.RADAR_TAG);
 const dataDir = new URL('../src/data/', import.meta.url);
 const downloads = new URL('../public/weekly-radar/downloads/', import.meta.url);
 await mkdir(dataDir, { recursive: true });
@@ -17,4 +17,4 @@ for (const edition of editions) {
   await writeFile(new URL(`${edition.date}.md`, downloads), edition.markdown);
 }
 await writeFile(new URL('radar-archive.csv', downloads), toCsv(archiveEntries(editions)));
-console.log(`Synced ${editions.length} Radar editions (${editions.at(-1).date} to ${editions[0].date})`);
+console.log(`Synced ${editions.length} Radar editions (${editions.at(-1).date} to ${editions[0].date}), latest ${editions[0].tag}`);

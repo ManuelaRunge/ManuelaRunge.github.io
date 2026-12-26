@@ -6,6 +6,11 @@ export function inScope({ title, publisher, url }) {
   return ![title, publisher, url].some(value => excluded.test(value));
 }
 
+export function feedUrl(tag) {
+  if (!/^radar-\d{8}[a-zA-Z0-9._-]*$/.test(tag)) throw new Error('Invalid Radar release tag');
+  return `https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/${tag}/output/public.json`;
+}
+
 // Retry temporary network and server failures only. Schema errors remain fatal.
 export async function requestRadar(fetcher, url, timeout, headers) {
   for (let attempt = 0; ; attempt++) {

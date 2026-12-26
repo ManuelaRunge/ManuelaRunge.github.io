@@ -1,0 +1,23 @@
+name: Refresh website from Radar
+
+on:
+  push:
+    branches: [radar-refresh]
+
+# Only request the regular deployment on master. Never build the signal branch.
+permissions:
+  actions: write
+
+jobs:
+  refresh:
+    if: github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request website deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RADAR_TAG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          [[ "$RADAR_TAG" =~ ^radar-[0-9]{8}[a-zA-Z0-9._-]+$ ]]
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref master -f radar_tag="$RADAR_TAG"

@@ -36,6 +36,19 @@ test('paginates beyond 100 releases and fails closed on API or format errors', a
   assert.throws(() => archiveFromReleases([]), /No published/);
 });
 
+test('a scanner trigger includes a just-published release even if the list is stale', async () => {
+  const current = release();
+  const list = [release('2026-11-30')];
+  const fetcher = async url => ({ ok: true, json: async () =>
+    url.endsWith('/tags/' + current.tag_name) ? current : list });
+  const editions = await fetchArchive(fetcher, '', current.tag_name);
+  assert.deepEqual(editions.map(e => e.date), ['2026-12-04', '2026-11-30']);
+  await assert.rejects(fetchArchive(fetcher, '', 'radar-20261204-unknown'), /Unexpected Radar release/);
+  const newer = release('2026-12-04', { tag_name: 'radar-20261204-two', published_at: '2026-12-04T19:00:00Z' });
+  list.push(newer);
+  assert.equal((await fetchArchive(fetcher, '', current.tag_name))[0].tag, newer.tag_name);
+});
+
 test('renders links and emphasis but neutralizes HTML and unsafe URLs', async () => {
   const html = await renderEdition(release().body + '\n<script>alert(1)</script>\n\n[Bad](javascript:alert%281%29)\n\n**Date**\n');
   assert.ok(html.includes('href="https://example.org/report"'));
@@ -114,6 +127,6 @@ test('includes links omitted from briefings, caching only matching releases', as
   const copy = { ...edition, extraEntries: undefined };
   await supplementArchive([copy], [edition], async () => assert.fail('unexpected download'));
   assert.equal(archiveEntries([copy])[0].publisher, 'Bluesquare');
-  await assert.rejects(supplementArchive([{ ...copy, tag: 'rerun' }], [edition],
+  await assert.rejects(supplementArchive([{ ...copy, tag: 'radar-20261226-rerun' }], [edition],
     async () => ({ ok: false, status: 503 })), /503/);
 });

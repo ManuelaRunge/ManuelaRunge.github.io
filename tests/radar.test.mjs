@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRadar, loadRadar, sourceUrl } from '../src/lib/radar.mjs';
+import { buildRadar, loadRadar } from '../src/lib/radar.mjs';
 
+const edition = { date: '2026-11-07', tag: 'radar-20261107T150000Z-123-2' };
 const now = new Date('2026-11-07T18:00:00Z');
 const item = (overrides = {}) => ({
   title: 'Malaria surveillance study', url: 'https://www.who.int/report', date: '2026-11-06',
@@ -19,7 +20,6 @@ const feed = (overrides = {}) => ({
 });
 
 test('uses the public feed and displays its generation date, publisher and topic', () => {
-  assert.ok(sourceUrl.endsWith('/output/public.json'));
   const result = buildRadar(feed(), new Date('2026-11-09T12:00:00Z'));
   assert.equal(result.isoDate, '2026-11-07');
   assert.equal(result.feedAgeDays, 2);
@@ -97,19 +97,25 @@ test('a transient server error recovers and the current page excludes Swiss TPH 
     item({ title: 'Training for investigators' }), item({ title: 'Summer school in epidemiology' }),
     item({ title: 'Malaria short course' }), item({ title: 'Webinar on surveillance' }));
   let attempts = 0;
-  const result = await loadRadar(async () => ++attempts === 1
+  const result = await loadRadar(edition, async () => ++attempts === 1
     ? { ok: false, status: 503 } : { ok: true, json: async () => data }, now);
   assert.equal(attempts, 2);
   assert.deepEqual(result.sections[0].items.map(i => i.title), [item().title, 'Webinar on surveillance']);
 });
 
+test('rejects a feed from a different edition or an invalid tag', async () => {
+  const get = async () => ({ ok: true, json: async () => feed() });
+  await assert.rejects(loadRadar({ ...edition, date: '2026-11-06' }, get, now), /dates differ/);
+  await assert.rejects(loadRadar({ ...edition, tag: 'main' }, get, now), /release tag/);
+});
+
 test('upstream failures fail the build and the successful request targets the public feed', async () => {
-  await assert.rejects(loadRadar(async () => ({ ok: false, status: 503 }), now), /503/);
-  await assert.rejects(loadRadar(async () => { throw new Error('timeout'); }, now), /timeout/);
-  await assert.rejects(loadRadar(async () => ({ ok: true, json: async () => [] }), now), /schema_version/);
-  await assert.rejects(loadRadar(async () => ({ ok: true, json: async () => { throw new Error('invalid JSON'); } }), now), /invalid JSON/);
-  const result = await loadRadar(async (url, options) => {
-    assert.equal(url, sourceUrl);
+  await assert.rejects(loadRadar(edition, async () => ({ ok: false, status: 503 }), now), /503/);
+  await assert.rejects(loadRadar(edition, async () => { throw new Error('timeout'); }, now), /timeout/);
+  await assert.rejects(loadRadar(edition, async () => ({ ok: true, json: async () => [] }), now), /schema_version/);
+  await assert.rejects(loadRadar(edition, async () => ({ ok: true, json: async () => { throw new Error('invalid JSON'); } }), now), /invalid JSON/);
+  const result = await loadRadar(edition, async (url, options) => {
+    assert.equal(url, 'https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/' + edition.tag + '/output/public.json');
     assert.ok(options.signal instanceof AbortSignal);
     return { ok: true, json: async () => feed() };
   }, now);

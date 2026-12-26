@@ -1,6 +1,4 @@
-import { inScope, requestRadar } from './radar-source.mjs';
-
-export const sourceUrl = 'https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/main/output/public.json';
+import { feedUrl, inScope, requestRadar } from './radar-source.mjs';
 const text = (value) => typeof value === 'string' ? value.trim() : '';
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const expectedSections = new Set(['this_week', 'previous_week', 'upcoming']);
@@ -73,9 +71,11 @@ export function buildRadar(feed, now = new Date()) {
   };
 }
 
-export async function loadRadar(fetcher = fetch, now = new Date()) {
-  // Retain the last deployed site if fetching or validating the feed fails.
-  const response = await requestRadar(fetcher, sourceUrl, 15000);
+export async function loadRadar(edition, fetcher = fetch, now = new Date()) {
+  // Read the exact release selected by the archive, even on same-day reruns.
+  const response = await requestRadar(fetcher, feedUrl(edition.tag), 15000);
   if (!response.ok) throw new Error(`Weekly Radar source unavailable (HTTP ${response.status})`);
-  return buildRadar(await response.json(), now);
+  const radar = buildRadar(await response.json(), now);
+  if (radar.isoDate !== edition.date) throw new Error('Radar feed and archive dates differ');
+  return radar;
 }

@@ -1,5 +1,5 @@
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
-import { inScope, requestRadar } from './radar-source.mjs';
+import { feedUrl, inScope, requestRadar } from './radar-source.mjs';
 
 export const releasesApi = 'https://api.github.com/repos/ManuelaRunge/weekly-radar/releases';
 
@@ -30,17 +30,24 @@ export function archiveFromReleases(releases) {
   return result;
 }
 
-export async function fetchArchive(fetcher = fetch, token = '') {
+export async function fetchArchive(fetcher = fetch, token = '', expectedTag = '') {
   const releases = [];
+  const headers = { Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
   for (let page = 1; ; page++) {
-    const response = await requestRadar(fetcher, `${releasesApi}?per_page=100&page=${page}`, 30000, {
-      Accept: 'application/vnd.github+json', ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    });
+    const response = await requestRadar(fetcher, `${releasesApi}?per_page=100&page=${page}`, 30000, headers);
     if (!response.ok) throw new Error(`Radar archive request failed: ${response.status}`);
     const batch = await response.json();
     if (!Array.isArray(batch)) throw new Error('Invalid release listing');
     releases.push(...batch);
     if (batch.length < 100) break;
+  }
+  // The paginated listing can lag behind a just-published release.
+  if (expectedTag && !releases.some(r => r.tag_name === expectedTag && !r.draft && !r.prerelease)) {
+    const response = await requestRadar(fetcher, `${releasesApi}/tags/${encodeURIComponent(expectedTag)}`, 30000, headers);
+    if (!response.ok) throw new Error(`Expected Radar release unavailable: ${response.status}`);
+    const release = await response.json();
+    if (release.tag_name !== expectedTag || !editionFromRelease(release)) throw new Error('Unexpected Radar release');
+    releases.push(release);
   }
   return archiveFromReleases(releases);
 }
@@ -95,7 +102,7 @@ export async function supplementArchive(editions, cached = [], fetcher = fetch) 
       edition.extraEntries = old.extraEntries.filter(inScope);
       continue;
     }
-    const url = `https://raw.githubusercontent.com/ManuelaRunge/weekly-radar/${encodeURIComponent(edition.tag)}/output/public.json`;
+    const url = feedUrl(edition.tag);
     const response = await requestRadar(fetcher, url, 15000);
     if (!response.ok) throw new Error(`Cannot fetch Radar index for ${edition.date}: ${response.status}`);
     const feed = await response.json();

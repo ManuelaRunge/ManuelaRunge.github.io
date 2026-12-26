@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "15 8 * * 1"
   workflow_dispatch:
+    inputs:
+      radar_tag:
+        description: Published Radar release to include (optional)
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -37,6 +42,7 @@ jobs:
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          RADAR_TAG: ${{ inputs.radar_tag }}
 
       - name: Test Radar selection and failure handling
         run: node --test tests/radar.test.mjs tests/radar-archive.test.mjs
@@ -46,6 +52,12 @@ jobs:
           for page in index.html about/index.html blog/index.html weekly-radar/index.html weekly-radar/archive/index.html gmbh/index.html; do
             test -s "dist/$page" || exit 1
           done
+          date=$(node -p "require('./src/data/radar-archive.json')[0].date")
+          test -s "dist/weekly-radar/archive/$date/index.html"
+          test -s "dist/weekly-radar/downloads/$date.md"
+          test -s dist/weekly-radar/downloads/radar-archive.csv
+          grep -Fq "datetime=\"$date\"" dist/weekly-radar/index.html
+          grep -Fq "/weekly-radar/archive/$date/" dist/weekly-radar/archive/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
