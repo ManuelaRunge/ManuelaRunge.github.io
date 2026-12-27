@@ -20,8 +20,8 @@ const projects = (await getCollection("portfolio", ({ data }) => data.personal))
       title={data.title}
       meta={data.label}
       description={data.excerpt}
-      href={`/portfolio/${id}/`}
-      heading={carousel ? "h3" : "h2"}
+      href={data.projectPath ?? `/portfolio/${id}/`}
+      heading="h3"
     />
   ))}
 </div>
@@ -32,14 +32,17 @@ const projects = (await getCollection("portfolio", ({ data }) => data.personal))
   .track {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: 100%;
+    grid-auto-columns: calc((100% - 2.8rem) / 3);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
     padding: .35rem 0 1rem;
   }
+  @media (max-width: 1000px) { .track { grid-auto-columns: calc((100% - 1.4rem) / 2); } }
+  @media (max-width: 670px) { .track { grid-auto-columns: max(86%, min(100%, 17rem)); } }
   .personal-cards :global(.card) { position: relative; padding: 2rem; scroll-snap-align: start; }
+  .track :global(.card) { padding: 1.5rem; }
   .personal-cards :global(.card-meta) { font-size: .8rem; margin-bottom: .75rem; }
   .personal-cards :global(.card :is(h2, h3)) { font-size: 1.45rem; margin: 0 0 .5rem; }
   .personal-cards :global(a::after) { content: ""; position: absolute; inset: 0; }

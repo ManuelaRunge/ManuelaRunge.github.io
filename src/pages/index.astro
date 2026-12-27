@@ -5,85 +5,40 @@ import ExpertiseGrid from "@/components/ExpertiseGrid.astro";
 import ContentCard from "@/components/ContentCard.astro";
 import PersonalProjectCards from "@/components/PersonalProjectCards.astro";
 import { getCollection } from "astro:content";
+import { getProjectOverview } from "@/lib/projects";
 import ProfessionalRecordNote from "@/components/ProfessionalRecordNote.astro";
 
 const writing = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 
-const publications = (await getCollection("publications"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const talks = (await getCollection("talks"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
-const projects = await getCollection("portfolio");
-
-const selectedPublications = publications.slice(0, 6);
-const selectedProjects = projects
-  .filter(project => !project.data.personal)
-  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured));
-const selectedTalks = talks.slice(0, 6);
-const selectedWork = [
-  ...selectedPublications.map((pub) => ({
-    title: pub.data.title,
-    meta: `Paper · ${pub.data.venue ?? "Publication"} · ${pub.data.date.getFullYear()}`,
-    date: pub.data.date,
-    href: pub.data.paperurl ?? `/publications/#${pub.id}`,
-    external: !!pub.data.paperurl,
-  })),
-  ...selectedTalks.map((talk) => ({
-    title: talk.data.title,
-    meta: `${talk.data.type ?? "Talk"} · ${talk.data.venue ?? "Presentation"} · ${talk.data.date.getFullYear()}`,
-    date: talk.data.date,
-    href: `/talks/#${talk.id}`,
-    external: false,
-  })),
-].sort((a, b) => b.date.valueOf() - a.date.valueOf());
-
-const cleanSnippet = (value = "", length = 180) =>
-  value
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, length);
-
-const trajectoryItems = [
-  ...selectedProjects.map((project) => ({
-    title: project.data.title,
-    meta: project.data.label ?? "Case study",
-    description: cleanSnippet(
-      project.data.excerpt ||
-        (typeof project.body === "string" ? project.body : ""),
-      190,
-    ),
-    href: project.data.externalUrl ?? `/portfolio/#${project.id}`,
-    external: !!project.data.externalUrl,
-  })),
-];
+const { work: selectedWork, projects: trajectoryItems } = await getProjectOverview(6);
 ---
 
 <BaseLayout>
-  <div class="home-redesign">
   <Hero />
   <section class="section selected-writing" id="selected-writing" aria-labelledby="writing-heading">
-    <div class="container">
-      <div class="section-heading">
-        <div><p class="section-label">Ideas &amp; observations</p><h2 id="writing-heading" class="section-title">Selected Writing</h2></div>
-        <a href="/blog/" class="text-link">All writing &rarr;</a>
+    <div class="container writing-layout">
+      <div>
+        <h2 id="writing-heading" class="section-title">Recently written</h2>
+        <p>Conference notes, observations and reflections from the scientific community.</p>
+        <a href="/blog/" class="text-link">Browse all writing <span aria-hidden="true">→</span></a>
       </div>
-      <div class="writing-grid">
-        {writing.map((post, index) => (
-          <article class="writing-card">
-            <div class="writing-card__top"><span>{post.data.externalUrl ? "LinkedIn article" : "Event report"}</span><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span></div>
-            <time datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time>
+      <div class="writing-list">
+        {writing.map(post => (
+          <article>
+            <time datetime={post.data.date.toISOString()}>
+              {post.data.date.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}
+            </time>
             <h3>
               <a
                 href={post.data.externalUrl ?? `/blog/${post.id}/`}
                 target={post.data.externalUrl ? "_blank" : undefined}
                 rel={post.data.externalUrl ? "noopener noreferrer" : undefined}
-              >{post.data.title}</a>
+              >
+                {post.data.title}
+                <span aria-hidden="true">{post.data.externalUrl ? "↗" : "→"}</span>
+              </a>
             </h3>
             {post.data.excerpt && <p>{post.data.excerpt}</p>}
-            <span class="writing-card__arrow" aria-hidden="true">&nearr;</span>
           </article>
         ))}
       </div>
@@ -95,10 +50,7 @@ const trajectoryItems = [
   <section class="section" id="selected-work">
     <div class="container">
       <div class="section-heading">
-        <div>
-          <p class="section-label">Selected work</p>
-          <h2 class="section-title">Papers, talks and posters</h2>
-        </div>
+        <h2 class="section-title">Papers, talks and posters</h2>
         <div class="section-actions">
           <a href="/publications/" class="btn">All publications</a>
           <a href="/talks/" class="btn">All talks & posters</a>
@@ -108,7 +60,6 @@ const trajectoryItems = [
           </div>
         </div>
       </div>
-      <ProfessionalRecordNote />
       <div class="carousel carousel--work" data-carousel>
         <div class="carousel__track" data-carousel-track tabindex="0" aria-label="Selected papers, talks and posters">
         {
@@ -129,18 +80,16 @@ const trajectoryItems = [
   <section class="section section--sand" id="portfolio">
     <div class="container">
       <div class="section-heading">
-        <div>
-          <p class="section-label">Research trajectory</p>
-          <h2 class="section-title">Selected projects and fields of work</h2>
-        </div>
+        <h2 class="section-title">Selected projects and fields of work</h2>
         <div class="section-actions">
-          <a href="/portfolio/" class="btn">View portfolio</a>
+          <a href="/projects/#portfolio" class="btn">View portfolio</a>
           <div class="carousel-controls" aria-label="Carousel controls">
             <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous item">‹</button>
             <button class="carousel-btn" type="button" data-carousel-next aria-label="Next item">›</button>
           </div>
         </div>
       </div>
+      <ProfessionalRecordNote />
       <div class="carousel" data-carousel>
         <div class="carousel__track" data-carousel-track tabindex="0" aria-label="Selected projects, network roles and fields of work">
         {
@@ -160,12 +109,14 @@ const trajectoryItems = [
   </section>
 
   <section class="section" id="personal-projects" aria-labelledby="personal-heading">
-    <div class="container personal-layout">
-      <div>
-        <h2 class="section-title" id="personal-heading">Personal Projects</h2>
-        <p>Personal projects at the intersection of scientific research, professional development and knowledge sharing.</p>
+    <div class="container">
+      <div class="section-heading">
+        <div>
+          <h2 class="section-title" id="personal-heading">Personal Projects</h2>
+          <p class="personal-intro">Some questions turn into small projects. These are a few I’m developing, experimenting with or returning to from time to time.</p>
+        </div>
         <div class="section-actions">
-          <a class="btn" href="/personal-projects/">Explore my personal projects <span aria-hidden="true">→</span></a>
+          <a class="btn" href="/projects/">Explore all projects <span aria-hidden="true">→</span></a>
           <div class="carousel-controls">
             <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous personal project">‹</button>
             <button class="carousel-btn" type="button" data-carousel-next aria-label="Next personal project">›</button>
@@ -177,36 +128,36 @@ const trajectoryItems = [
       </div>
     </div>
   </section>
-
-  </div>
 </BaseLayout>
 
 <style>
-  .home-redesign { --accent: #315b4e; --accent-hover: #214236; --accent-soft: #e5ebe2; }
-  .home-redesign :global(:focus-visible) { outline: 3px solid #83692f; outline-offset: 5px; }
-  .text-link { text-decoration: underline; text-underline-offset: 5px; }
-  .selected-writing { background: var(--bg-elevated); border-bottom: 1px solid var(--border); }
-  .writing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
-  .writing-card { position: relative; padding: 1.8rem; border: 1px solid var(--border); background: #f7f4ec; display: flex; flex-direction: column; align-items: start; }
-  .writing-card__top { display: flex; width: 100%; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #b4a16d; padding-bottom: 2rem; margin-bottom: 1.6rem; color: #6f5d32; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; }
-  .writing-card time { font-size: 0.8rem; color: var(--text-muted); }
-  .writing-card h3 { font-size: 1.5rem; line-height: 1.3; margin: 0.8rem 0 1.6rem; }
-  .writing-card h3 a { color: #254d43; }
-  .writing-card h3 a::after { content: ""; position: absolute; inset: 0; }
-  .writing-card:focus-within { outline: 3px solid #83692f; outline-offset: 4px; }
-  .writing-card:hover h3 a { text-decoration: underline; text-underline-offset: 4px; }
-  .writing-card__arrow { margin-top: auto; color: #315b4e; font-size: 1.4rem; }
-  @media (max-width: 760px) { .writing-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+  .section-title { font-size: clamp(2rem, 3.4vw, 2.8rem); max-width: none; }
+  .text-link, .section-actions a { font-weight: 600; color: var(--accent); }
+  .text-link:hover, .section-actions a:hover { text-decoration: underline var(--sky) 2px; text-underline-offset: .3em; }
+  .selected-writing { border-top: 1px solid var(--border); background: var(--bg-elevated); }
+  .writing-layout { display: grid; grid-template-columns: 3fr 6fr; gap: 6%; }
+  .writing-layout h2 { margin-bottom: 1rem; }
+  .writing-layout p { color: var(--text-muted); margin: 0 0 1.2rem; max-width: 36ch; }
+  .writing-list article { position: relative; padding-right: 2.5rem; }
+  .writing-list article + article { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .writing-list time { color: var(--accent); font-size: .92rem; font-weight: 600; }
+  .writing-list h3 { font-size: clamp(1.3rem, 2vw, 1.65rem); line-height: 1.25; margin: .45rem 0; }
+  .writing-list a { color: var(--ink); }
+  .writing-list a::after { content: ""; position: absolute; inset: 0; }
+  .writing-list a:hover { color: var(--accent); }
+  .writing-list span { position: absolute; right: .2rem; color: var(--accent); font: 1.25rem var(--font-body); }
+  .writing-list article:hover span { color: var(--sky); }
+  .writing-list p { margin: 0; max-width: 70ch; }
+  @media (max-width: 800px) {
+    .writing-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .writing-layout p { max-width: none; }
+    .writing-list article { padding-right: 1.7rem; }
+  }
 
-  .personal-layout { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); }
-  .personal-layout h2 { margin-bottom: 1rem; max-width: none; }
-  .personal-layout p { max-width: 54ch; color: var(--text-muted); margin: 0 0 1.5rem; }
-  .personal-layout .carousel { min-width: 0; }
-  @media (max-width: 760px) { .personal-layout { grid-template-columns: 1fr; } }
+  .personal-intro { max-width: 60ch; color: var(--text-muted); margin: .8rem 0 0; }
 
   #personal-projects,
   #selected-writing,
-  #methods,
   #selected-work,
   #portfolio {
     scroll-margin-top: calc(var(--header-height) + 1.5rem);
@@ -222,39 +173,46 @@ const trajectoryItems = [
 
   .section-heading .section-title {
     margin-bottom: 0;
+    max-width: 24ch;
   }
 
   .section-actions {
     display: flex;
+    flex-shrink: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
   }
 
-  .carousel {
-    position: relative;
-  }
-
   .carousel__track {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(280px, 31%);
+    grid-auto-columns: calc((100% - 2.8rem) / 3);
     gap: 1.4rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
-    scroll-padding: 0.25rem;
     padding: 0.25rem 0 1rem;
     scrollbar-width: thin;
   }
 
   .carousel__track :global(.card) {
-    min-height: 21rem;
+    border: 0;
+    border-top: 1px solid var(--sage);
+    background: transparent;
+    padding: 1.3rem .1rem;
+    border-radius: 0;
     scroll-snap-align: start;
   }
 
-  .carousel--work :global(.card) {
-    min-height: 0;
+  .carousel__track :global(.card:hover) { border-color: var(--sky); }
+  .carousel__track :global(.card-meta) { font-size: .92rem; margin-bottom: .8rem; }
+  .carousel__track :global(.card h3) { font-size: 1.4rem; line-height: 1.28; }
+  .carousel--work :global(.card h3) { font-size: 1.23rem; }
+  .carousel__track :global(.card a) { color: var(--ink); }
+  .carousel__track :global(.card a:hover) { color: var(--accent); }
+  @media (max-width: 1000px) {
+    .carousel__track { grid-auto-columns: calc((100% - 1.4rem) / 2); }
   }
 
   .carousel-controls {
@@ -267,8 +225,8 @@ const trajectoryItems = [
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border: 1px solid rgba(40, 127, 131, 0.28);
-    border-radius: 8px;
+    border: 1px solid #abc2cc;
+    border-radius: 50%;
     background: var(--bg-elevated);
     color: var(--accent);
     font-size: 1.45rem;
@@ -279,7 +237,7 @@ const trajectoryItems = [
 
   .carousel-btn:hover {
     transform: translateY(-1px);
-    border-color: rgba(40, 127, 131, 0.5);
+    border-color: var(--sky);
     color: var(--accent-hover);
   }
 
@@ -294,11 +252,9 @@ const trajectoryItems = [
       justify-content: space-between;
     }
 
-    .carousel__track {
-      grid-auto-columns: minmax(260px, 86%);
-    }
-
-
+  }
+  @media (max-width: 670px) {
+    .carousel__track { grid-auto-columns: max(86%, min(100%, 17rem)); }
   }
 </style>
 

@@ -2,7 +2,12 @@
 import { nav, site } from "@/site.config";
 
 const currentPath = Astro.url.pathname;
-const isActive = (href: string) => href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+const projectPaths = ["/projects/", "/portfolio/", "/personal-projects/", "/publications/", "/talks/"];
+const isActive = (href: string) => {
+  if (href === "/") return currentPath === "/";
+  if (href === "/projects/") return projectPaths.some(path => currentPath.startsWith(path));
+  return currentPath.startsWith(href);
+};
 ---
 
 <header class="header">
@@ -34,7 +39,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
   <nav class="header__mobile" id="mobile-nav" aria-label="Mobile navigation" hidden>
     {
       nav.map((item) => (
-        <a href={item.href} class="header__mobile-link" aria-current={currentPath === item.href ? "page" : undefined}>{item.label}</a>
+        <a href={item.href} class:list={["header__mobile-link", { "is-active": isActive(item.href) }]} aria-current={currentPath === item.href ? "page" : undefined}>{item.label}</a>
       ))
     }
   </nav>
@@ -48,7 +53,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
     right: 0;
     z-index: 100;
     height: var(--header-height);
-    background: rgba(255, 253, 248, 0.88);
+    background: rgba(250, 250, 247, 0.96);
     backdrop-filter: blur(18px);
     border-bottom: 1px solid var(--border);
   }
@@ -63,10 +68,9 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
   .header__logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.7rem;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--text);
+    gap: 0.6rem;
+    font: 600 1.32rem/1 var(--font-display);
+    color: var(--ink);
     text-decoration: none;
   }
 
@@ -85,28 +89,39 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
 
   .header__nav {
     display: flex;
-    gap: 0.25rem;
+    gap: clamp(1rem, 2.1vw, 2rem);
     align-items: center;
-    padding: 0.28rem;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.72);
   }
 
   .header__link {
-    padding: 0.42rem 0.8rem;
-    border-radius: 999px;
-    font-size: 0.82rem;
+    padding: 0.48rem 0;
+    border-bottom: 2px solid transparent;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--text-muted);
     text-decoration: none;
-    transition: color 0.2s ease, background 0.2s ease;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .header__link[href="/gmbh/"] {
+    font-size: .9rem;
+    font-weight: 400;
+    position: relative;
+    margin-left: 1rem;
+  }
+
+  .header__link[href="/gmbh/"]::before {
+    content: "";
+    position: absolute;
+    left: -1.25rem;
+    inset-block: .6rem;
+    border-left: 1px solid var(--border);
   }
 
   .header__link:hover,
   .header__link.is-active {
-    color: var(--text);
-    background: var(--accent-soft);
+    color: var(--ink);
+    border-color: var(--sky);
   }
 
   .header__menu-btn {
@@ -140,7 +155,11 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
 
   .header__mobile:not([hidden]) {
     display: flex;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
   }
+
+  .header__mobile-link.is-active { font-weight: 700; color: var(--accent); }
 
   .header__mobile-link {
     padding: 0.75rem 0;

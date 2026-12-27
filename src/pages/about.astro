@@ -82,11 +82,9 @@ import { site, social } from "@/site.config";
 </BaseLayout>
 
 <style>
-  .about-page { --accent: #315b4e; --accent-hover: #214236; }
-  .about-page :global(:focus-visible) { outline: 3px solid #83692f; outline-offset: 5px; }
   .bio-heading { margin: 0 0 1.5rem !important; font-size: clamp(1.8rem, 3vw, 2.5rem) !important; }
   .about__intro { max-width: 75ch; }
-  .about-personal { padding: 2.25rem; background: #eeeee4; border-left: 2px solid #b4a16d; }
+  .about-personal { padding: 2.25rem; background: var(--accent-soft); border-left: 2px solid var(--sky); }
   .about-personal h2 { margin: 0 0 1.2rem; font-size: 2rem; }
   .about-personal p:not(.section-label) { max-width: 70ch; color: var(--text-muted); }
   .about-personal a, .about__links a { text-decoration: underline; text-underline-offset: 4px; }
