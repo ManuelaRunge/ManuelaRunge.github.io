@@ -1,23 +1,23 @@
 :root {
-  --bg: #f7f4ec;
-  --bg-elevated: #fffdf8;
+  --bg: #fafaf7;
+  --bg-elevated: #ffffff;
   --bg-card: #ffffff;
-  --sand: #f2eee3;
-  --olive: #555747;
-  --charcoal: #252820;
-  --ink: #252820;
-  --text: #252820;
-  --text-muted: #666a5c;
-  --accent: #287f83;
-  --accent-hover: #1f6669;
-  --accent-soft: #dff4f2;
-  --coral: #8f5d4b;
-  --blue: #376876;
-  --gold: #9f7e3d;
-  --border: rgba(37, 40, 32, 0.14);
-  --shadow: 0 18px 50px rgba(44, 48, 38, 0.1);
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Inter", system-ui, sans-serif;
+  --sand: #f3f1eb;
+  --olive: #52695e;
+  --charcoal: #203844;
+  --ink: #263b46;
+  --text: #343c40;
+  --text-muted: #52636a;
+  --accent: #276b85;
+  --accent-hover: #124d68;
+  --accent-soft: #edf5f8;
+  --sky: #00bfff;
+  --sage: #87988b;
+  --coral: #865b49;
+  --border: #d7deda;
+  --shadow: 0 5px 18px rgba(38, 59, 70, 0.05);
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Source Sans 3", system-ui, sans-serif;
   --max-width: 1180px;
   --header-height: 76px;
 }
@@ -38,9 +38,7 @@ body {
   font-size: 1rem;
   line-height: 1.65;
   color: var(--text);
-  background:
-    linear-gradient(180deg, rgba(242, 238, 227, 0.95) 0, transparent 32rem),
-    var(--bg);
+  background: var(--bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -65,7 +63,8 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 650;
+  font-weight: 550;
+  color: var(--ink);
   line-height: 1.15;
   letter-spacing: 0;
 }
@@ -76,7 +75,7 @@ h4 {
 }
 
 .section {
-  padding: 5.5rem 0;
+  padding: clamp(3.5rem, 6vw, 5rem) 0;
 }
 
 .section--sand {
@@ -108,18 +107,17 @@ h4 {
   padding: 0.8rem 1.15rem;
   font-size: 0.86rem;
   font-weight: 600;
-  border: 1px solid rgba(15, 118, 110, 0.28);
-  border-radius: 8px;
+  border: 1px solid #a5bfc9;
+  border-radius: 3px;
   color: var(--accent);
   background: var(--bg-elevated);
-  box-shadow: 0 1px 0 rgba(23, 32, 38, 0.04);
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
   cursor: pointer;
 }
 
 .btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(15, 118, 110, 0.5);
+  border-color: var(--accent);
   color: var(--accent-hover);
 }
 
@@ -169,16 +167,13 @@ h4 {
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 3px;
   padding: 1.5rem;
-  box-shadow: 0 10px 30px rgba(44, 48, 38, 0.06);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease;
 }
 
 .card:hover {
-  border-color: rgba(15, 118, 110, 0.32);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
+  border-color: var(--accent);
 }
 
 .card h3 {
@@ -202,9 +197,7 @@ h4 {
 .page-header {
   padding: calc(var(--header-height) + 3.5rem) 0 3.2rem;
   border-bottom: 1px solid var(--border);
-  background:
-    linear-gradient(135deg, rgba(242, 238, 227, 0.92), rgba(255, 255, 255, 0.55)),
-    var(--bg);
+  background: var(--accent-soft);
 }
 
 .page-header h1 {
@@ -220,8 +213,12 @@ h4 {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(15, 118, 110, 0.28);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 @media (max-width: 768px) {

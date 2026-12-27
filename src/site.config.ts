@@ -8,7 +8,6 @@ export const site = {
   email: "manuelarunge10@gmail.com",
   location: "Switzerland",
   heroImage: "/images/landscape_TZA1.jpg",
-  profileImage: "/images/mrunge-profile.jpg",
   quoteImage: "/images/100_0324_edited_wide_resized.JPG",
   turtleMark: "/images/rida-turtle.png",
 } as const;
@@ -19,26 +18,26 @@ export const nav = [
   { label: "Projects", href: "/projects/" },
   { label: "Writing", href: "/blog/" },
   { label: "Weekly Radar", href: "/weekly-radar/" },
-  { label: "Manuela Runge GmbH", href: "/gmbh/" },
   { label: "Contact", href: "/collaboration/" },
+  { label: "Manuela Runge GmbH", href: "/gmbh/" },
 ] as const;
 
 export const expertise = [
   {
     title: "Infectious disease epidemiology",
-    description: "Research on malaria, vaccine-preventable diseases, COVID-19 and related public health questions.",
+    description: "How patterns of infection vary between places and populations.",
   },
   {
-    title: "Modelling and inference",
-    description: "Simulation models, statistical analysis and model-informed exploration of intervention impact.",
+    title: "Mathematical modelling",
+    description: "How the timing and reach of an intervention affect its impact.",
   },
   {
-    title: "Evidence and methods",
-    description: "Evidence review, synthesis and methodological scrutiny for transparent scientific reasoning.",
+    title: "Surveillance and evidence synthesis",
+    description: "What surveys, routine data and published studies can tell us together.",
   },
   {
     title: "Scientific communication",
-    description: "Publications, peer review, conference reporting, figures and writing for research audiences.",
+    description: "Making research accessible through writing, figures, peer review and conference reports.",
   },
 ] as const;
 

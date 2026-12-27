@@ -2,83 +2,44 @@
 import { expertise } from "@/site.config";
 ---
 
-<section class="section expertise" id="methods">
-  <div class="container">
-    <p class="section-label">Areas of expertise</p>
-    <h2 class="section-title">Research driven by curiosity and purpose</h2>
-    <p class="expertise__intro">
-      Exploring questions in infectious disease epidemiology and public health
-      through research, collaboration and continuous learning.
-    </p>
-    <div class="expertise__grid">
-      {
-        expertise.map((item, index) => (
-          <article class="expertise__card">
-            <span class="expertise__index">{String(index + 1).padStart(2, "0")}</span>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </article>
-        ))
-      }
+<section class="section research" id="methods" aria-labelledby="research-heading">
+  <div class="container research__columns">
+    <div>
+      <h2 class="section-title" id="research-heading">Research and professional experience</h2>
+      <p>
+        Much of my work has focused on malaria. In Tanzania, I helped collect and analyse
+        data for the <a href="/portfolio/#smps">School Malaria Parasitaemia Survey</a>.
+        I’ve also used mathematical models to explore how different malaria interventions
+        might work in different settings.
+      </p>
+      <p>
+        My research has also covered other infectious diseases, including COVID-19,
+        onchocerciasis and measles.
+      </p>
+    </div>
+    <div>
+      <h3>Research interests</h3>
+      <ul>
+        {expertise.map(({ title, description }) => (
+          <li><strong>{title}</strong><span>{description}</span></li>
+        ))}
+      </ul>
     </div>
   </div>
 </section>
 
 <style>
-  .expertise {
-    background: var(--bg-elevated);
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .section-title { max-width: 24ch; }
-
-  .expertise__intro {
-    max-width: 68ch;
-    margin: -1.2rem 0 2.2rem;
-    color: var(--text-muted);
-    font-size: 1.02rem;
-  }
-
-  .expertise__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
-    gap: 1.25rem;
-  }
-
-  .expertise__card {
-    position: relative;
-    padding: 1.5rem 0;
-    border: 0;
-    border-top: 2px solid #b4a16d;
-    border-radius: 0;
-    background: transparent;
-    transition: border-color 0.2s ease, transform 0.2s ease;
-  }
-
-  .expertise__card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(15, 118, 110, 0.35);
-  }
-
-  .expertise__index {
-    display: inline-block;
-    margin-bottom: 1.2rem;
-    color: var(--coral);
-    font-size: 0.78rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-  }
-
-  .expertise__card h3 {
-    margin: 0 0 0.75rem;
-    font-size: 1.15rem;
-    color: var(--text);
-  }
-
-  .expertise__card p {
-    margin: 0;
-    font-size: 0.95rem;
-    color: var(--text-muted);
+  .research { background: var(--accent-soft); scroll-margin-top: var(--header-height); }
+  .research__columns { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; }
+  h2.section-title { margin-bottom: 1.5rem; max-width: 19ch; font-size: clamp(2rem, 3.8vw, 3rem); }
+  p { font-size: 1.08rem; max-width: 54ch; }
+  a { text-decoration: underline; text-underline-offset: .2em; }
+  h3 { font: italic 500 1.6rem/1.3 var(--font-display); margin: 0 0 .5rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: .75rem 0; border-top: 1px solid #cedfe4; }
+  strong { display: block; color: var(--ink); font-weight: 600; }
+  span { color: var(--text-muted); font-size: .96rem; }
+  @media (max-width: 800px) {
+    .research__columns { grid-template-columns: 1fr; gap: 1rem; }
   }
 </style>
