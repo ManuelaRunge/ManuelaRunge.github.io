@@ -1,0 +1,66 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("portfolio", ({ data }) => data.personal);
+  return projects.map(project => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={project.data.title} description={project.data.excerpt}>
+  <article class="page-header">
+    <div class="container">
+      <a href="/personal-projects/">← Personal Projects</a>
+      <h1>{project.data.title}</h1>
+      <div class="prose">
+        <Content />
+        {project.data.listSections && (
+          <ul class="project-list">
+            {project.data.listSections.map(({ title, intro, entries }) => (
+              <li>
+                <strong>{title}</strong> — {intro}
+                {entries && entries.length > 0 && (
+                  <ul>
+                    {entries.map(entry => (
+                      <li>
+                        {entry.href ? <a href={entry.href}>{entry.title}</a> : entry.title}{entry.theme && <em> — {entry.theme}</em>}. {entry.note}
+                        {entry.date && (
+                          <time datetime={entry.date.toISOString().slice(0, 10)}>
+                            {entry.date.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}
+                          </time>
+                        )}
+                        {entry.status && <small>{entry.status}</small>}
+                        {entry.links?.map(link => <a class="related" href={link.href}>{link.label}</a>)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .page-header { --accent: #275c4d; }
+  .page-header h1 { margin-top: 1.5rem; max-width: none; font-size: clamp(2rem, 4vw, 3rem); }
+  .prose :global(a) { text-decoration: underline; text-underline-offset: .2em; }
+  .prose :global(h2[id]) { scroll-margin-top: calc(var(--header-height) + 1.5rem); }
+  .prose :global(ul) { padding-left: 1.2rem; }
+  .prose :global(li + li) { margin-top: .6rem; }
+  .prose :global(li::marker) { color: var(--accent); }
+  .prose :global(p) { max-width: none; }
+  .prose :global(p + p) { margin-top: 1rem; }
+  .prose :global(strong) { color: var(--accent); }
+  .project-list, .project-list ul { margin: 0; }
+  .project-list li:first-child { margin-top: .6rem; }
+  .project-list ul { font-size: .95rem; }
+  .project-list :is(time, small, .related) { margin-left: .5em; font-size: .9em; }
+</style>

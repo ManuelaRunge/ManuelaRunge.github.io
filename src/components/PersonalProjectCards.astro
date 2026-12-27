@@ -1,0 +1,47 @@
+---
+import { getCollection } from "astro:content";
+import ContentCard from "./ContentCard.astro";
+
+interface Props { carousel?: boolean }
+const { carousel = false } = Astro.props;
+const projects = (await getCollection("portfolio", ({ data }) => data.personal))
+  .sort((a, b) => (a.data.personalOrder ?? Infinity) - (b.data.personalOrder ?? Infinity));
+---
+
+<div
+  class:list={["personal-cards", { track: carousel }]}
+  data-carousel-track={carousel || undefined}
+  role={carousel ? "group" : undefined}
+  aria-label={carousel ? "Personal project cards" : undefined}
+  tabindex={carousel ? 0 : undefined}
+>
+  {projects.map(({ id, data }) => (
+    <ContentCard
+      title={data.title}
+      meta={data.label}
+      description={data.excerpt}
+      href={`/portfolio/${id}/`}
+      heading={carousel ? "h3" : "h2"}
+    />
+  ))}
+</div>
+
+<style>
+  .personal-cards { display: grid; gap: 1.4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 700px) { .personal-cards { grid-template-columns: 1fr; } }
+  .track {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    padding: .35rem 0 1rem;
+  }
+  .personal-cards :global(.card) { position: relative; padding: 2rem; scroll-snap-align: start; }
+  .personal-cards :global(.card-meta) { font-size: .8rem; margin-bottom: .75rem; }
+  .personal-cards :global(.card :is(h2, h3)) { font-size: 1.45rem; margin: 0 0 .5rem; }
+  .personal-cards :global(a::after) { content: ""; position: absolute; inset: 0; }
+  .personal-cards :global(.card:focus-within) { outline: 2px solid var(--accent); outline-offset: -3px; }
+</style>

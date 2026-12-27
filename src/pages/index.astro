@@ -3,6 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/Hero.astro";
 import ExpertiseGrid from "@/components/ExpertiseGrid.astro";
 import ContentCard from "@/components/ContentCard.astro";
+import PersonalProjectCards from "@/components/PersonalProjectCards.astro";
 import { getCollection } from "astro:content";
 import ProfessionalRecordNote from "@/components/ProfessionalRecordNote.astro";
 
@@ -17,7 +18,9 @@ const talks = (await getCollection("talks"))
 const projects = await getCollection("portfolio");
 
 const selectedPublications = publications.slice(0, 6);
-const selectedProjects = projects;
+const selectedProjects = projects
+  .filter(project => !project.data.personal)
+  .sort((a, b) => Number(b.data.featured) - Number(a.data.featured));
 const selectedTalks = talks.slice(0, 6);
 const selectedWork = [
   ...selectedPublications.map((pub) => ({
@@ -156,6 +159,24 @@ const trajectoryItems = [
     </div>
   </section>
 
+  <section class="section" id="personal-projects" aria-labelledby="personal-heading">
+    <div class="container personal-layout">
+      <div>
+        <h2 class="section-title" id="personal-heading">Personal Projects</h2>
+        <p>Personal projects at the intersection of scientific research, professional development and knowledge sharing.</p>
+        <div class="section-actions">
+          <a class="btn" href="/personal-projects/">Explore my personal projects <span aria-hidden="true">→</span></a>
+          <div class="carousel-controls">
+            <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous personal project">‹</button>
+            <button class="carousel-btn" type="button" data-carousel-next aria-label="Next personal project">›</button>
+          </div>
+        </div>
+      </div>
+      <div class="carousel" data-carousel data-loop>
+        <PersonalProjectCards carousel />
+      </div>
+    </div>
+  </section>
 
   </div>
 </BaseLayout>
@@ -177,6 +198,13 @@ const trajectoryItems = [
   .writing-card__arrow { margin-top: auto; color: #315b4e; font-size: 1.4rem; }
   @media (max-width: 760px) { .writing-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
 
+  .personal-layout { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 5rem); }
+  .personal-layout h2 { margin-bottom: 1rem; max-width: none; }
+  .personal-layout p { max-width: 54ch; color: var(--text-muted); margin: 0 0 1.5rem; }
+  .personal-layout .carousel { min-width: 0; }
+  @media (max-width: 760px) { .personal-layout { grid-template-columns: 1fr; } }
+
+  #personal-projects,
   #selected-writing,
   #methods,
   #selected-work,
@@ -281,14 +309,20 @@ const trajectoryItems = [
     const prev = section?.querySelector("[data-carousel-prev]");
     const next = section?.querySelector("[data-carousel-next]");
 
-    const scrollByCard = (direction) => {
+    const scrollByCard = (direction: number) => {
       if (!(track instanceof HTMLElement)) return;
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+      if (carousel.hasAttribute("data-loop")) {
+        const end = track.scrollWidth - track.clientWidth;
+        if (direction > 0 && track.scrollLeft >= end - 1) return track.scrollTo({ left: 0, behavior });
+        if (direction < 0 && track.scrollLeft <= 1) return track.scrollTo({ left: end, behavior });
+      }
       const firstCard = track.querySelector(".card");
       const amount =
         firstCard instanceof HTMLElement
-          ? firstCard.getBoundingClientRect().width + 24
+          ? firstCard.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap)
           : track.clientWidth * 0.85;
-      track.scrollBy({ left: direction * amount, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      track.scrollBy({ left: direction * amount, behavior });
     };
 
     prev?.addEventListener("click", () => scrollByCard(-1));
