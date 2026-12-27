@@ -3,7 +3,7 @@ import { getCollection, render } from "astro:content";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("portfolio", ({ data }) => data.personal);
+  const projects = await getCollection("portfolio", ({ data }) => data.personal && !data.projectPath);
   return projects.map(project => ({ params: { id: project.id }, props: { project } }));
 }
 
@@ -14,7 +14,7 @@ const { Content } = await render(project);
 <BaseLayout title={project.data.title} description={project.data.excerpt}>
   <article class="page-header">
     <div class="container">
-      <a href="/personal-projects/">← Personal Projects</a>
+      <a href="/projects/#personal-projects">← Personal Projects</a>
       <h1>{project.data.title}</h1>
       <div class="prose">
         <Content />

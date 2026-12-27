@@ -36,6 +36,7 @@ const portfolio = defineCollection({
     label: z.string().optional(),
     personal: z.boolean().default(false),
     personalOrder: z.number().int().optional(),
+    projectPath: z.string().startsWith("/").optional(),
     listSections: z.array(z.object({
       title: z.string(),
       intro: z.string(),

@@ -44,4 +44,4 @@ These principles are evolving as I learn. They haven’t been validated as a fra
 
 ## Use of AI on this website
 
-This website has been developed with AI assistance. I also use AI to support learning, brainstorming, writing, software development and knowledge organisation. I retain responsibility for the content, interpretations and decisions presented here.
+I developed this website with AI assistance and continue to update and expand it using OpenAI’s Codex (GPT-6).

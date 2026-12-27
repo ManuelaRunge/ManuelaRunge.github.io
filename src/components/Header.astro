@@ -2,7 +2,12 @@
 import { nav, site } from "@/site.config";
 
 const currentPath = Astro.url.pathname;
-const isActive = (href: string) => href === "/" ? currentPath === "/" : currentPath.startsWith(href);
+const projectPaths = ["/projects/", "/portfolio/", "/personal-projects/", "/publications/", "/talks/"];
+const isActive = (href: string) => {
+  if (href === "/") return currentPath === "/";
+  if (href === "/projects/") return projectPaths.some(path => currentPath.startsWith(path));
+  return currentPath.startsWith(href);
+};
 ---
 
 <header class="header">
@@ -34,7 +39,7 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
   <nav class="header__mobile" id="mobile-nav" aria-label="Mobile navigation" hidden>
     {
       nav.map((item) => (
-        <a href={item.href} class="header__mobile-link" aria-current={currentPath === item.href ? "page" : undefined}>{item.label}</a>
+        <a href={item.href} class:list={["header__mobile-link", { "is-active": isActive(item.href) }]} aria-current={currentPath === item.href ? "page" : undefined}>{item.label}</a>
       ))
     }
   </nav>
@@ -140,7 +145,11 @@ const isActive = (href: string) => href === "/" ? currentPath === "/" : currentP
 
   .header__mobile:not([hidden]) {
     display: flex;
+    max-height: calc(100dvh - var(--header-height));
+    overflow-y: auto;
   }
+
+  .header__mobile-link.is-active { font-weight: 700; color: var(--accent); }
 
   .header__mobile-link {
     padding: 0.75rem 0;

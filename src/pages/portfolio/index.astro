@@ -25,7 +25,7 @@ const projects = await getCollection("portfolio");
                 return (
                   <article class="portfolio-item" id={project.id}>
                     <p class="section-label">Personal project</p>
-                    <h2><a href={`/portfolio/${project.id}/`}>{project.data.title}</a></h2>
+                    <h2><a href={project.data.projectPath ?? `/portfolio/${project.id}/`}>{project.data.title}</a></h2>
                     <p>{project.data.excerpt}</p>
                   </article>
                 );

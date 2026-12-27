@@ -1,0 +1,97 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import ContentCard from "@/components/ContentCard.astro";
+import PersonalProjectCards from "@/components/PersonalProjectCards.astro";
+import ProfessionalRecordNote from "@/components/ProfessionalRecordNote.astro";
+import { getProjectOverview } from "@/lib/projects";
+
+const { work, projects } = await getProjectOverview();
+---
+
+<BaseLayout title="Projects" description="Papers, talks and posters, selected projects and fields of work, and personal projects by Manuela Runge.">
+  <div class="projects">
+    <header class="page-header" id="categories">
+      <div class="container">
+        <h1>Projects</h1>
+        <p>Most of the research projects here come from my earlier work in academia. They were not paid consultancy assignments.</p>
+        <nav aria-label="Project categories">
+          <a class="btn" href="#selected-work">Papers, talks and posters <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="#portfolio">Selected projects and fields of work <span aria-hidden="true">↓</span></a>
+          <a class="btn" href="#personal-projects">Personal Projects <span aria-hidden="true">↓</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <section id="selected-work" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-heading">
+          <h2 class="section-title" id="work-heading">Papers, talks and posters</h2>
+          <div class="links">
+            <a href="/publications/">All publications →</a>
+            <a href="/talks/">All talks &amp; posters →</a>
+          </div>
+        </div>
+        <div class="work-list">
+          {work.map(item => (
+            <article>
+              <p class="card-meta">{item.meta}</p>
+              <h3>
+                <a href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined}>
+                  {item.title}
+                </a>
+              </h3>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="portfolio" class="section--sand" aria-labelledby="portfolio-heading">
+      <div class="container">
+        <div class="section-heading">
+          <h2 class="section-title" id="portfolio-heading">Selected projects and fields of work</h2>
+          <a href="#categories">All categories ↑</a>
+        </div>
+        <ProfessionalRecordNote />
+        <div class="card-grid">
+          {projects.map(project => <ContentCard {...project} />)}
+        </div>
+      </div>
+    </section>
+
+    <section id="personal-projects" aria-labelledby="personal-heading">
+      <div class="container">
+        <div class="section-heading">
+          <h2 class="section-title" id="personal-heading">Personal Projects</h2>
+          <a href="#categories">All categories ↑</a>
+        </div>
+        <p class="intro">Personal projects at the intersection of scientific research, professional development and knowledge sharing.</p>
+        <PersonalProjectCards />
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .projects { --accent: #315b4e; --accent-hover: #214236; }
+  .page-header p { max-width: 70ch; }
+  nav, .section-heading, .links { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+  nav { margin-top: 1.8rem; }
+  nav a { gap: .7rem; }
+  section { padding: clamp(2.5rem, 5vw, 4.5rem) 0; scroll-margin-top: var(--header-height); }
+  .section-heading { justify-content: space-between; margin-bottom: 1.8rem; }
+  .section-title { margin: 0; max-width: none; font-size: clamp(1.8rem, 3.2vw, 2.6rem); }
+  .section-heading a { font-weight: 600; font-size: .9rem; }
+  .intro { max-width: 60ch; margin: -.6rem 0 2rem; color: var(--text-muted); }
+  .work-list, .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.4rem; }
+  .work-list article { border-top: 1px solid var(--border); padding: 1.2rem 0; }
+  .work-list p { margin: 0 0 .5rem; color: var(--text-muted); }
+  .work-list h3 { font-size: 1.12rem; line-height: 1.35; margin: 0; }
+  .card-grid :global(.card-meta) { margin-bottom: .75rem; font-size: .8rem; }
+  .card-grid :global(h3) { font-size: 1.35rem; }
+  @media (max-width: 700px) {
+    .work-list, .card-grid { grid-template-columns: 1fr; }
+    nav { align-items: stretch; flex-direction: column; }
+    nav a { justify-content: space-between; }
+  }
+</style>
