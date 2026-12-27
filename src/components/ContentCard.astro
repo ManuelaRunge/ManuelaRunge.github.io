@@ -5,17 +5,18 @@ interface Props {
   description?: string;
   href: string;
   external?: boolean;
+  heading?: "h2" | "h3";
 }
 
-const { title, meta, description, href, external = false } = Astro.props;
+const { title, meta, description, href, external = false, heading: Heading = "h3" } = Astro.props;
 ---
 
 <article class="card">
   {meta && <p class="card-meta">{meta}</p>}
-  <h3>
+  <Heading>
     <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
       {title}
     </a>
-  </h3>
+  </Heading>
   {description && <p>{description}</p>}
 </article>

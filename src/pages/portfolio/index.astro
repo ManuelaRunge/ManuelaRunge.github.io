@@ -6,11 +6,11 @@ import { getCollection, render } from "astro:content";
 const projects = await getCollection("portfolio");
 ---
 
-<BaseLayout title="Portfolio" description="Selected research and data projects.">
+<BaseLayout title="Portfolio" description="Selected research projects, peer review and editorial activities.">
   <div class="page-header">
     <div class="container">
       <h1>Portfolio</h1>
-      <p>Selected projects spanning field work, data analysis, and modeling.</p>
+      <p>Selected projects and activities spanning field work, data analysis, modelling and scientific publishing.</p>
     </div>
   </div>
 
@@ -21,6 +21,15 @@ const projects = await getCollection("portfolio");
         {
           await Promise.all(
             projects.map(async (project) => {
+              if (project.data.personal) {
+                return (
+                  <article class="portfolio-item" id={project.id}>
+                    <p class="section-label">Personal project</p>
+                    <h2><a href={`/portfolio/${project.id}/`}>{project.data.title}</a></h2>
+                    <p>{project.data.excerpt}</p>
+                  </article>
+                );
+              }
               const { Content } = await render(project);
               return (
                 <article class="portfolio-item" id={project.id}>
@@ -45,6 +54,7 @@ const projects = await getCollection("portfolio");
   }
 
   .portfolio-item {
+    scroll-margin-top: calc(var(--header-height) + 1rem);
     padding: 1.5rem;
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -62,5 +72,16 @@ const projects = await getCollection("portfolio");
     margin: 1.5rem 0;
     border-radius: 8px;
     max-width: 700px;
+  }
+
+  #peer-review-and-editorial-activities :global(ul) {
+    columns: 16rem 2;
+    column-gap: 2rem;
+    padding-left: 1.25rem;
+  }
+
+  #peer-review-and-editorial-activities :global(li) {
+    break-inside: avoid;
+    padding-bottom: 0.3rem;
   }
 </style>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PersonalProjectCards from "@/components/PersonalProjectCards.astro";
+---
+
+<BaseLayout title="Personal Projects" description="Personal projects at the intersection of scientific research, professional development and knowledge sharing.">
+  <div class="page-header">
+    <div class="container">
+      <h1>Personal Projects</h1>
+      <p>Personal projects at the intersection of scientific research, professional development and knowledge sharing.</p>
+    </div>
+  </div>
+  <div class="container projects">
+    <PersonalProjectCards />
+    <a class="btn" href="/#personal-projects">← Back to the homepage</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-header h1 { max-width: none; }
+  .projects { --accent: #315b4e; --accent-hover: #214236; padding-top: 3rem; }
+  .btn { margin-top: 1.5rem; }
+</style>
