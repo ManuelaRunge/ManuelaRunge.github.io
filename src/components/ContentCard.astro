@@ -5,13 +5,14 @@ interface Props {
   description?: string;
   href: string;
   external?: boolean;
+  fullCardLink?: boolean;
   heading?: "h2" | "h3";
 }
 
-const { title, meta, description, href, external = false, heading: Heading = "h3" } = Astro.props;
+const { title, meta, description, href, external = false, heading: Heading = "h3", fullCardLink } = Astro.props;
 ---
 
-<article class="card">
+<article class:list={["card", { "full-card-link": fullCardLink }]}>
   {meta && <p class="card-meta">{meta}</p>}
   <Heading>
     <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
@@ -20,3 +21,9 @@ const { title, meta, description, href, external = false, heading: Heading = "h3
   </Heading>
   {description && <p>{description}</p>}
 </article>
+
+<style>
+  .full-card-link { position: relative; }
+  .full-card-link a::after { content: ""; position: absolute; inset: 0; }
+  .full-card-link:focus-within { outline: 2px solid var(--accent); outline-offset: -3px; }
+</style>

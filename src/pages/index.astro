@@ -6,11 +6,12 @@ import ContentCard from "@/components/ContentCard.astro";
 import PersonalProjectCards from "@/components/PersonalProjectCards.astro";
 import { getCollection } from "astro:content";
 import { getProjectOverview } from "@/lib/projects";
+import { getSelectedWork } from "@/lib/publications";
 import ProfessionalRecordNote from "@/components/ProfessionalRecordNote.astro";
 
 const writing = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 
-const { work: selectedWork, projects: trajectoryItems } = await getProjectOverview(6);
+const [selectedWork, trajectoryItems] = await Promise.all([getSelectedWork(6), getProjectOverview()]);
 ---
 
 <BaseLayout>
@@ -111,20 +112,20 @@ const { work: selectedWork, projects: trajectoryItems } = await getProjectOvervi
   <section class="section" id="personal-projects" aria-labelledby="personal-heading">
     <div class="container">
       <div class="section-heading">
-        <div>
-          <h2 class="section-title" id="personal-heading">Personal Projects</h2>
-          <p class="personal-intro">Some questions turn into small projects. These are a few I’m developing, experimenting with or returning to from time to time.</p>
-        </div>
+        <h2 class="section-title" id="personal-heading">Personal Projects</h2>
         <div class="section-actions">
-          <a class="btn" href="/projects/">Explore all projects <span aria-hidden="true">→</span></a>
+          <a class="btn" href="/projects/">Explore all projects</a>
           <div class="carousel-controls">
             <button class="carousel-btn" type="button" data-carousel-prev aria-label="Previous personal project">‹</button>
             <button class="carousel-btn" type="button" data-carousel-next aria-label="Next personal project">›</button>
           </div>
         </div>
       </div>
+      <p class="personal-intro">Some questions turn into small projects. These are a few I’m developing, experimenting with or returning to from time to time.</p>
       <div class="carousel" data-carousel data-loop>
-        <PersonalProjectCards carousel />
+        <div class="carousel__track" data-carousel-track tabindex="0" role="group" aria-label="Personal project cards">
+          <PersonalProjectCards />
+        </div>
       </div>
     </div>
   </section>
@@ -154,7 +155,7 @@ const { work: selectedWork, projects: trajectoryItems } = await getProjectOvervi
     .writing-list article { padding-right: 1.7rem; }
   }
 
-  .personal-intro { max-width: 60ch; color: var(--text-muted); margin: .8rem 0 0; }
+  .personal-intro { max-width: 80ch; color: var(--text-muted); font-size: .9rem; margin: 0 0 2rem; }
 
   #personal-projects,
   #selected-writing,

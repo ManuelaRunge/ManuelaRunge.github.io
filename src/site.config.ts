@@ -16,6 +16,7 @@ export const nav = [
   { label: "Home", href: "/" },
   { label: "About", href: "/about/" },
   { label: "Projects", href: "/projects/" },
+  { label: "Publications", href: "/publications/" },
   { label: "Writing", href: "/blog/" },
   { label: "Weekly Radar", href: "/weekly-radar/" },
   { label: "Contact", href: "/collaboration/" },

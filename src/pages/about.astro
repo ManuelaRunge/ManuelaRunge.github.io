@@ -10,8 +10,7 @@ import { site, social } from "@/site.config";
   <section class="section">
     <div class="container about">
       <div class="about__intro prose">
-        <p class="section-label">Research &amp; experience</p>
-        <h2 class="bio-heading">From evidence to understanding</h2>
+        <h2 class="section-label">Research &amp; experience</h2>
         <p>
           I am Manuela Runge, an infectious disease epidemiologist focused on using
           epidemiological evidence, quantitative methods and scientific writing to
@@ -31,13 +30,11 @@ import { site, social } from "@/site.config";
         </p>
       </div>
 
-      <section class="about-personal" aria-labelledby="personal-heading">
-        <p class="section-label">Beyond the analysis</p>
-        <h2 id="personal-heading">Always learning, often writing.</h2>
+      <div class="about-personal">
         <p>I enjoy following a question beyond the immediate task, learning new methods and exchanging ideas with people who approach a problem differently. Scientific curiosity is part of how I work.</p>
         <p>Sharing knowledge helps me reflect on what I have learned and make it useful to others, whether through scientific writing, conference reports or a conversation.</p>
         <a href="/blog/">Read my articles and event reports &rarr;</a>
-      </section>
+      </div>
       <div class="about__details">
         <div class="about__card">
           <h3>Research identity</h3>
@@ -82,11 +79,11 @@ import { site, social } from "@/site.config";
 </BaseLayout>
 
 <style>
-  .bio-heading { margin: 0 0 1.5rem !important; font-size: clamp(1.8rem, 3vw, 2.5rem) !important; }
+  .about__intro h2.section-label { margin-top: 0; font: 700 .78rem/1.65 var(--font-body); }
   .about__intro { max-width: 75ch; }
   .about-personal { padding: 2.25rem; background: var(--accent-soft); border-left: 2px solid var(--sky); }
-  .about-personal h2 { margin: 0 0 1.2rem; font-size: 2rem; }
-  .about-personal p:not(.section-label) { max-width: 70ch; color: var(--text-muted); }
+  .about-personal p:first-child { margin-top: 0; }
+  .about-personal p { max-width: 70ch; color: var(--text-muted); }
   .about-personal a, .about__links a { text-decoration: underline; text-underline-offset: 4px; }
   .about__links a { overflow-wrap: anywhere; }
   .contact-role { color: var(--text-muted); font-size: 0.88rem; }

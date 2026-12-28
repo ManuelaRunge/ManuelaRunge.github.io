@@ -2,10 +2,11 @@
 import { nav, site } from "@/site.config";
 
 const currentPath = Astro.url.pathname;
-const projectPaths = ["/projects/", "/portfolio/", "/personal-projects/", "/publications/", "/talks/"];
+const projectPaths = ["/projects/", "/portfolio/", "/personal-projects/"];
 const isActive = (href: string) => {
   if (href === "/") return currentPath === "/";
   if (href === "/projects/") return projectPaths.some(path => currentPath.startsWith(path));
+  if (href === "/publications/" && currentPath.startsWith("/talks/")) return true;
   return currentPath.startsWith(href);
 };
 ---
